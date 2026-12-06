@@ -173,7 +173,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__(); self.cfg=load_config(); self.overlay=None; self.popup=None; self.hotkey_down=False
         self.setWindowTitle('LingoOverlay'); self.resize(1120,760); self.setMinimumSize(940,640)
-        self.bus=Bus(); self.bus.status.connect(self.set_status); self.bus.hotkey.connect(self.activate_word_mode); self.bus.result.connect(self.dict_result.setText)
+        self.bus=Bus(); self.bus.status.connect(self.set_status); self.bus.hotkey.connect(self.activate_word_mode)
         self.setStyleSheet(STYLE)
         root=QWidget(); self.setCentralWidget(root); outer=QHBoxLayout(root); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0)
         side=QFrame(); side.setObjectName('sidebar'); side.setFixedWidth(226); sl=QVBoxLayout(side); sl.setContentsMargins(18,24,18,18); sl.setSpacing(8)
@@ -186,6 +186,8 @@ class MainWindow(QMainWindow):
         ver=QLabel('LINGOOVERLAY  ·  BETA'); ver.setObjectName('eyebrow'); sl.addWidget(ver)
         outer.addWidget(side); outer.addWidget(self.stack,1)
         self.pages=[self.make_translator(),self.make_dictionary(),self.make_history(),self.make_favorites(),self.make_settings()]
+        # Connect this signal only after make_dictionary() has created dict_result.
+        self.bus.result.connect(self.dict_result.setText)
         for p in self.pages: self.stack.addWidget(p)
         self.navigate(0); self.create_tray(); self.start_listener(); self.sync_autostart()
 
